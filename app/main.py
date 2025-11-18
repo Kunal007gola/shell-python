@@ -1,6 +1,6 @@
 import sys
 
-from builtin import BuiltIn
+from app.builtin import BuiltIn
 
 
 def REPL():

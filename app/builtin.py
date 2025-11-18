@@ -1,4 +1,4 @@
-from function import *
+from app.function import *
 
 
 class BuiltIn:
@@ -9,7 +9,7 @@ class BuiltIn:
 			# send error response
 			pass
 		self.command = command
-		self.content = content
+		self.content = content if content else ""
 
 	def __call__(self):
 		return self._find_builtin_function()
