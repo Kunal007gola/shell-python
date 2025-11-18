@@ -16,9 +16,10 @@ class BuiltIn:
 
 	def _find_builtin_function(self):
 
+		# TASK: creating some mapping between builtin commands are their executing functions, to reduce this if-else web
 		try:
 			if not self.command:
-				pass
+				pass		#	get to next line
 			elif self.command == "exit":
 				# do exit function
 				return exit(self)
@@ -26,6 +27,9 @@ class BuiltIn:
 			elif self.command == "echo":
 				# echo function
 				echo(content=self.content)
+
+			elif self.command == "type":
+				type(self.content)
 
 			else:		# default case ": command not found"
 				print(self.command + ": command not found")

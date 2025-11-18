@@ -1,0 +1,1 @@
+BUILTIN_COMMANDS = ["exit", "echo", "type"]
