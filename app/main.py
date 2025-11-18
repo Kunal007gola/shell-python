@@ -15,15 +15,24 @@ def REPL():
 
     command = input()
 
+    entire_line = command.split(" ")
+
+    if entire_line[0] == "exit":
+        return True
+
     sys.stdout.write(command + ": command not found")
     sys.stdout.write("\n")  # new line at the end of every loop
+
+    return False
 
 
 def main():
     # TODO: Uncomment the code below to pass the first stage
     # pass
     while True:
-        REPL()
+        exit = REPL()
+        if exit:
+            break
 
 
 if __name__ == "__main__":
