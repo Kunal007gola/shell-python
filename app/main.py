@@ -1,5 +1,7 @@
 import sys
 
+from builtin import BuiltIn
+
 
 def REPL():
     '''
@@ -15,15 +17,18 @@ def REPL():
 
     command = input()
 
-    entire_line = command.split(" ")
+    entire_line = command.split(" ", 1)     # will atleast yield [''] empty string list of len=1
 
-    if entire_line[0] == "exit":
-        return True
+    # print(entire_line)
 
-    sys.stdout.write(command + ": command not found")
-    sys.stdout.write("\n")  # new line at the end of every loop
+    if len(entire_line) == 2:
+        should_exit = BuiltIn(entire_line[0], entire_line[1])
+    else:
+        should_exit = BuiltIn(entire_line[0])
 
-    return False
+    repeat_or_not = should_exit()
+
+    return repeat_or_not
 
 
 def main():
