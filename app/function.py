@@ -1,44 +1,22 @@
 import os
 import sys
-
-from app.commands import BUILTIN_COMMANDS
-
-
-def exit(*args, **kwargs):
-	'''
-		The exit builtin is a special command that terminates the shell.
-		It takes an optional numeric argument as the shell's exit status:
-	'''
-	# TASK: should read error codes and process them accordingly
-	return True
+import subprocess
 
 
-def echo(content, *args, **kwargs):
-	'''
-		The echo builtin prints its arguments to stdout, with spaces between them, and a newline (\n) at the end.
-	'''
-	# print("args : ", args)
-	# print("kwargs : ", kwargs)
-	print(content)
+def execute_subprocess(args):
+
+	result = subprocess.run(args, check=True, capture_output=True)
+
+	if result.returncode != 0:
+		# error
+		print("Command error : ")
+		print(result.stderr)
+
+	print(result.stdout)
+	print(result.stdout.decode())
 
 
-def type(content, *args, **kwargs):
-	'''
-		The type builtin is used to determine how a command would be interpreted if it were used.
-		It checks whether a command is a builtin, an executable file, or unrecognized
-	'''
-
-	if content in BUILTIN_COMMANDS:
-		print(content + " is a shell builtin")
-	else:
-		exec_path = _search_for_excutable_PATH(content)
-		if not exec_path:
-			print(content + ": not found")
-		else:
-			print(content + " is " + exec_path)
-
-
-def _search_for_excutable_PATH(cmd):
+def search_for_excutable_PATH(cmd):
 
 	# should i check if the cmd passed is absolute path to a executable file like(C:/dir/file.exe)
 

@@ -1,9 +1,11 @@
 import sys
 
-from app.builtin import BuiltIn
+from app.commands import SystemCommands
+from app.parser import UserInput
 
 
-def REPL():
+class REPLShell:
+
     '''
         Read-Eval-Print Loop
         1.  Read: Display a prompt and wait for user input
@@ -13,32 +15,46 @@ def REPL():
 
         This cycle continues indefinitely until the shell process is terminated.
     '''
-    sys.stdout.write("$ ")
 
-    command = input()
+    def __init__(self):
 
-    entire_line = command.split(" ", 1)     # will atleast yield [''] empty string list of len=1
+        self.parser = UserInput()
+        self.cmd_excutor = SystemCommands()
 
-    # print(entire_line)
+    def run(self):
 
-    if len(entire_line) == 2:
-        should_exit = BuiltIn(entire_line[0], entire_line[1])
-    else:
-        should_exit = BuiltIn(entire_line[0])
+        try:
 
-    repeat_or_not = should_exit()
+            while True:
+                sys.stdout.write("$ ")
 
-    return repeat_or_not
+                command = input()
 
+                # command.split(" ", 1)     # will atleast yield [''] empty string list of len=1
 
-def main():
-    # TODO: Uncomment the code below to pass the first stage
-    # pass
-    while True:
-        exit = REPL()
-        if exit:
-            break
+                command = command.strip()
+
+                self.parser.stream = command
+                parsed_input = self.parser.parse_user_input()
+
+                if not parsed_input:
+                    continue
+
+                sys_cmd, args = parsed_input
+
+                sys_cmd = sys_cmd.lower()
+
+                self.cmd_excutor.execute_commands(sys_cmd, args)
+        except (KeyboardInterrupt, EOFError):
+            # "Capturing KeyboardInterrupt/EOFError : should clear any memory here if have to"
+            # print(e)
+            pass
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        shell = REPLShell()
+        shell.run()
+    except SystemExit:
+        # print("Exiting Shell...")
+        pass
