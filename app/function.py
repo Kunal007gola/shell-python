@@ -12,8 +12,8 @@ def execute_subprocess(args):
 		print("Command error : ")
 		print(result.stderr)
 
-	# print(result.stdout)
-	print(result.stdout.decode())
+	output = result.stdout.decode()
+	sys.stdout.write(output)
 
 
 def search_for_excutable_PATH(cmd):
