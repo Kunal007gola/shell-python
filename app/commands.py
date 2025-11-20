@@ -1,3 +1,4 @@
+import os
 import sys
 
 from app.function import search_for_excutable_PATH, execute_subprocess
@@ -13,9 +14,11 @@ class SystemCommands:
 
 	def _register_cmds(self):
 
+		# create entry for defined commands to execute easily
 		self._register(Echo())
 		self._register(Exit())
 		self._register(Type(self))
+		self._register(PWD())
 
 	def _register(self, cmd_class_obj):
 		self._cmd_list[cmd_class_obj.cmd_name()] = cmd_class_obj
@@ -103,3 +106,44 @@ class Type(BuiltIn):
 				print(f"{check_value}: not found")
 			else:
 				print(f"{check_value} is {exec_path}")
+
+
+class PWD(BuiltIn):
+
+	'''
+		os.getcwd() is implemented in CPython’s C source code, not in Python code
+
+		It works in 2-ways:
+			1.	Fast-way (logical path) (resolves symboling link) (depends on O.S.(kernel) how it was implemented)
+			2.	Slow-way (physical path) (reverse path reconstruction)
+
+		-	if dentry exist then resolve symbolic link (Linux uses "/proc/self/cwd" to resolve)
+			otherwise use slow-way to trace back to parent-till-root
+
+		Algorithm (slow-way):
+			1.	Start from current directory .
+			2. Call stat(".") to get its inode number
+			3.	Move to parent directory (..)
+			4.	Loop through parent:
+				4.1.	read entries using readdir()
+				4.2.	find the name whose inode matches the child
+			5.	Prepend name to path string
+			6.	Set current = parent
+			7.	Repeat until reaching inode == root inode
+
+		This is classical reverse path reconstruction.
+
+
+		Kernel: (Only stores dentry/inode "pointers" for CWD, not strings)
+			have data nodes for every process = stores pointers to inodes and dentries, not the full path
+			each process keeps tracks of cwd a "dentry"(directory entry object)
+	'''
+
+	def __init__(self):
+		pass
+
+	def cmd_name(self):
+		return "pwd"
+
+	def execute(self, args):
+		print(os.getcwd())
