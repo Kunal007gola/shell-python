@@ -12,7 +12,7 @@ def execute_subprocess(args):
 		print("Command error : ")
 		print(result.stderr)
 
-	print(result.stdout)
+	# print(result.stdout)
 	print(result.stdout.decode())
 
 
