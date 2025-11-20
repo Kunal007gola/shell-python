@@ -1,6 +1,8 @@
 import os
 import sys
 
+from pathlib import Path
+
 from app.function import search_for_excutable_PATH, execute_subprocess
 
 BUILTIN_COMMANDS = ["exit", "echo", "type"]
@@ -19,6 +21,7 @@ class SystemCommands:
 		self._register(Exit())
 		self._register(Type(self))
 		self._register(PWD())
+		self._register(ChangeDirectory())
 
 	def _register(self, cmd_class_obj):
 		self._cmd_list[cmd_class_obj.cmd_name()] = cmd_class_obj
@@ -147,3 +150,47 @@ class PWD(BuiltIn):
 
 	def execute(self, args):
 		print(os.getcwd())
+
+
+class ChangeDirectory(BuiltIn):
+
+	def __init__(self):
+		pass
+
+	def cmd_name(self):
+		return "cd"
+
+	def execute(self, args):
+		if len(args) > 1:
+			raise Exception("A positional parameter cannot be found that accepts argument ", args[1:])
+
+		path = args[0]
+
+		if path[0] in ('"', "'") and path[-1] in ('"', "'"):
+			# print("quoted string")
+			path = path[1:-1]
+
+		if not path or path == "~":
+			path = Path.home()
+		else:
+			path = Path(path)
+
+		# handle directories with spaces in their name,
+		# 	1.	pass them with quotes
+		# 	2.	remoce quotes from both ends of string / find some other better way to pass spaced dirs
+
+		# pathlib is much better and modern library for path handling cross-platform
+		# such as /C:/User is should not be abs path in windows, but os.path.isabs() -> True, contrary pathlibs is_absolute() -> False
+
+
+
+		# print("new path : ", path)
+
+		if not os.path.exists(path):
+			print(f"cd: {path}: No such file or directory")
+			return
+
+		try:
+			os.chdir(path)		# normalizes path itself '/' -> '\'
+		except PermissionError:
+			print("You do not have permission to access this directory")
