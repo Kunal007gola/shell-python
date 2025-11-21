@@ -161,8 +161,14 @@ class ChangeDirectory(BuiltIn):
 		return "cd"
 
 	def execute(self, args):
+		if not args:
+			# do nothing
+			return
+
 		if len(args) > 1:
-			raise Exception("A positional parameter cannot be found that accepts argument ", args[1:])
+			print("cd: too many arguments")
+			# raise Exception("A positional parameter cannot be found that accepts argument ", args[1:])
+			return
 
 		path = args[0]
 
@@ -181,8 +187,6 @@ class ChangeDirectory(BuiltIn):
 
 		# pathlib is much better and modern library for path handling cross-platform
 		# such as /C:/User is should not be abs path in windows, but os.path.isabs() -> True, contrary pathlibs is_absolute() -> False
-
-
 
 		# print("new path : ", path)
 

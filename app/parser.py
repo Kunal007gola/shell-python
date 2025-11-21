@@ -5,11 +5,10 @@ class UserInput:
 
 	def parse_user_input(self):
 
-		current = ''
-		stack = []
-		args = []
+		current = ""
+		tokens = []
 
-		# print("length of stream = ", len(self.stream))
+		s_quote = d_quote = False
 
 		if len(self.stream) == 0:
 			return None
@@ -18,47 +17,42 @@ class UserInput:
 		while i < len(self.stream):
 
 			ch = self.stream[i]
+			# print("ch : ", ch)
 
-			# handle escape character i.e; put (\', \", \\) as it is 
-			if stack and stack[-1] == "\\":
-
-				current += ch
-				stack.pop()
+			if not s_quote and not d_quote and ch == "\\":
+				# escape next char (put literally)
+				# if \ at the very end of the user input shell generally handles this as next line and keep taking input from user
+				# excluding the check for being the last char
+				current += self.stream[i + 1]
+				# increment by 2 steps
 				i += 1
-				continue
 
-			if ch == "\\":		# put \\ in the string as well
-				current += ch
-				stack.append(ch)
-				i += 1
-				continue
+			elif d_quote and ch == "\\":
+				# double quotes open and current is \ then input should not be empty for current scenario, otherwise it indicates read input from next line in terminal
+				# not checking for being last char
+				if self.stream[i + 1] in ('"', '\\', '$', '`', '\n'):
+					current += self.stream[i + 1]
+					i += 1
 
-			# handle single and double quotes
-			if ch in ("'", '"'):
-				current += ch
-				if stack and stack[-1] == ch:
-					stack.pop()
-				else:
-					stack.append(ch)
+			elif not d_quote and ch == "'":
+				s_quote = not s_quote
 
-				i += 1
-				continue
+			elif not s_quote and ch == '"':
+				d_quote = not d_quote
 
-			if ch.isspace() and not stack:		# put chars only when encounter a space, but not when text encapsulated by quotes
-				args.append(current)
+			# elif s_quote or d_quote:
+			# 	current += ch
+
+			elif ch.isspace() and current and not (s_quote or d_quote):
+				tokens.append(current)
 				current = ""
 
-				i += 1
-				continue
-
-			current += ch
+			else:		# single or double quoted chars add literally
+				current += ch
 
 			i += 1
 
 		if current:
-			args.append(current)
+			tokens.append(current)
 
-		# print("input divided :")
-		# print(args)
-
-		return args[0], args[1:]		# system cmd, args
+		return tokens[0], tokens[1:]		# system cmd, args
