@@ -30,9 +30,12 @@ class UserInput:
 			elif d_quote and ch == "\\":
 				# double quotes open and current is \ then input should not be empty for current scenario, otherwise it indicates read input from next line in terminal
 				# not checking for being last char
-				if self.stream[i + 1] in ('"', '\\', '$', '`', '\n'):
+				if self.stream[i + 1] in ('"', '\\'):
+				# if self.stream[i + 1] in ('"', '\\', '$', '`', '\n'):
 					current += self.stream[i + 1]
 					i += 1
+				else:
+					current += ch
 
 			elif not d_quote and ch == "'":
 				s_quote = not s_quote
