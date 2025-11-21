@@ -56,6 +56,6 @@ class UserInput:
 		if current:
 			tokens.append(current)
 
-		print(tokens)
+		# print(tokens)
 
 		return tokens[0], tokens[1:]		# system cmd, args
