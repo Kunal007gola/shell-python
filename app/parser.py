@@ -43,9 +43,10 @@ class UserInput:
 			# elif s_quote or d_quote:
 			# 	current += ch
 
-			elif ch.isspace() and current and not (s_quote or d_quote):
-				tokens.append(current)
-				current = ""
+			elif ch.isspace() and not (s_quote or d_quote):
+				if current:
+					tokens.append(current)
+					current = ""
 
 			else:		# single or double quoted chars add literally
 				current += ch
@@ -54,5 +55,7 @@ class UserInput:
 
 		if current:
 			tokens.append(current)
+
+		print(tokens)
 
 		return tokens[0], tokens[1:]		# system cmd, args
