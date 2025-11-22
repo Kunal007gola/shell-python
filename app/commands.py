@@ -5,196 +5,227 @@ from pathlib import Path
 
 from app.function import search_for_excutable_PATH, execute_subprocess
 
+from app.exceptions import MyShellException
+
 BUILTIN_COMMANDS = ["exit", "echo", "type"]
 
 
 class SystemCommands:
 
-	def __init__(self):
-		self._cmd_list = {}
-		self._register_cmds()
+    def __init__(self):
+        self._cmd_list = {}
+        self._register_cmds()
 
-	def _register_cmds(self):
+    def _register_cmds(self):
 
-		# create entry for defined commands to execute easily
-		self._register(Echo())
-		self._register(Exit())
-		self._register(Type(self))
-		self._register(PWD())
-		self._register(ChangeDirectory())
+        # create entry for defined commands to execute easily
+        self._register(Echo())
+        self._register(Exit())
+        self._register(Type(self))
+        self._register(PWD())
+        self._register(ChangeDirectory())
 
-	def _register(self, cmd_class_obj):
-		self._cmd_list[cmd_class_obj.cmd_name()] = cmd_class_obj
+    def _register(self, cmd_class_obj):
+        self._cmd_list[cmd_class_obj.cmd_name()] = cmd_class_obj
 
-	def execute_commands(self, cmd, args):
-		if cmd not in self._cmd_list:
-			# try running external command
-			exec_path = search_for_excutable_PATH(cmd)
-			if not exec_path:
-				print(cmd + ": command not found")
-			else:
-				# run the found program
-				args.insert(0, cmd)
-				execute_subprocess(args)
-		else:
-			cmd_obj = self._cmd_list[cmd]
-			cmd_obj.execute(args)
+    def execute_commands(self, cmd, args, stdout_file=None, stderr_file=None):
+
+        try:
+
+            if cmd not in self._cmd_list:
+                # try running external command
+                exec_path = search_for_excutable_PATH(cmd)
+                if not exec_path:
+                    print(cmd + ": command not found")
+                else:
+                    # run the found program, prepend the cmd for subprocess run list
+                    args.insert(0, cmd)
+                    execute_subprocess(args, stdout_file=stdout_file, stderr_file=stderr_file)
+            else:
+                cmd_obj = self._cmd_list[cmd]
+                cmd_obj.execute(args, stdout_file=stdout_file)
+
+        except MyShellException as e:       # to handle builtin command errors
+            if stderr_file:
+                stderr_file.write(e.message)
+            else:
+                print(e.message)
+        except Exception as e:
+            print(e)
+            raise
+        finally:
+            if stdout_file:
+                stdout_file.close()
+
+            if stderr_file:
+                stderr_file.close()
 
 
 class BuiltIn:
 
-	def cmd_name(self):
-		pass
+    def cmd_name(self):
+        pass
 
-	def execute(self, args):
-		print("need to be implemented by subclasses")
-		pass
+    def execute(self, args, stdout_file=None):
+        print("need to be implemented by subclasses")
+        pass
+
+    def handle_output(self, output, stdout_file=None):
+        if not stdout_file:
+            print(output)
+            # print("output : ", output)
+        else:
+            stdout_file.write(output)
 
 
 class Echo(BuiltIn):
 
-	'''
-		The echo builtin prints its arguments to stdout, with spaces between them, and a newline (\n) at the end.
-	'''
+    '''
+        The echo builtin prints its arguments to stdout, with spaces between them, and a newline (\n) at the end.
+    '''
 
-	def __init__(self):
-		pass
+    def __init__(self):
+        pass
 
-	def cmd_name(self):
-		return "echo"
+    def cmd_name(self):
+        return "echo"
 
-	def execute(self, args):
-		print(" ".join(args))
+    def execute(self, args, stdout_file=None):
+        self.handle_output(" ".join(args), stdout_file)
 
 
 class Exit(BuiltIn):
 
-	'''
-		The exit builtin is a special command that terminates the shell.
-		It takes an optional numeric argument as the shell's exit status:
-	'''
+    '''
+        The exit builtin is a special command that terminates the shell.
+        It takes an optional numeric argument as the shell's exit status:
+    '''
 
-	def __init__(self):
-		pass
+    def __init__(self):
+        pass
 
-	def cmd_name(self):
-		return "exit"
+    def cmd_name(self):
+        return "exit"
 
-	def execute(self, args):
-		sys.exit(0)
+    def execute(self, args, stdout_file=None):
+        sys.exit(0)
 
 
 class Type(BuiltIn):
 
-	'''
-		The type builtin is used to determine how a command would be interpreted if it were used.
-		It checks whether a command is a builtin, an executable file, or unrecognized
-	'''
+    '''
+        The type builtin is used to determine how a command would be interpreted if it were used.
+        It checks whether a command is a builtin, an executable file, or unrecognized
+    '''
 
-	def __init__(self, system_cmds):
-		self.system_cmds = system_cmds
+    def __init__(self, system_cmds):
+        self.system_cmds = system_cmds
 
-	def cmd_name(self):
-		return "type"
+    def cmd_name(self):
+        return "type"
 
-	def execute(self, args):
-		check_value = " ".join(args)
+    def execute(self, args, stdout_file=None):
+        check_value = " ".join(args)
 
-		if check_value in self.system_cmds._cmd_list:
-			print(f"{check_value} is a shell builtin")
+        output = ""
+        if check_value in self.system_cmds._cmd_list:
+            output = f"{check_value} is a shell builtin"
 
-		else:
-			exec_path = search_for_excutable_PATH(check_value)
-			if not exec_path:
-				print(f"{check_value}: not found")
-			else:
-				print(f"{check_value} is {exec_path}")
+        else:
+            exec_path = search_for_excutable_PATH(check_value)
+            if not exec_path:
+                raise MyShellException(f"{check_value}: not found")
+
+            else:
+                output = f"{check_value} is {exec_path}"
+
+        self.handle_output(output, stdout_file)
 
 
 class PWD(BuiltIn):
 
-	'''
-		os.getcwd() is implemented in CPython’s C source code, not in Python code
+    '''
+        os.getcwd() is implemented in CPython’s C source code, not in Python code
 
-		It works in 2-ways:
-			1.	Fast-way (logical path) (resolves symboling link) (depends on O.S.(kernel) how it was implemented)
-			2.	Slow-way (physical path) (reverse path reconstruction)
+        It works in 2-ways:
+            1.  Fast-way (logical path) (resolves symboling link) (depends on O.S.(kernel) how it was implemented)
+            2.  Slow-way (physical path) (reverse path reconstruction)
 
-		-	if dentry exist then resolve symbolic link (Linux uses "/proc/self/cwd" to resolve)
-			otherwise use slow-way to trace back to parent-till-root
+        -   if dentry exist then resolve symbolic link (Linux uses "/proc/self/cwd" to resolve)
+            otherwise use slow-way to trace back to parent-till-root
 
-		Algorithm (slow-way):
-			1.	Start from current directory .
-			2. Call stat(".") to get its inode number
-			3.	Move to parent directory (..)
-			4.	Loop through parent:
-				4.1.	read entries using readdir()
-				4.2.	find the name whose inode matches the child
-			5.	Prepend name to path string
-			6.	Set current = parent
-			7.	Repeat until reaching inode == root inode
+        Algorithm (slow-way):
+            1.  Start from current directory .
+            2. Call stat(".") to get its inode number
+            3.  Move to parent directory (..)
+            4.  Loop through parent:
+                4.1.    read entries using readdir()
+                4.2.    find the name whose inode matches the child
+            5.  Prepend name to path string
+            6.  Set current = parent
+            7.  Repeat until reaching inode == root inode
 
-		This is classical reverse path reconstruction.
+        This is classical reverse path reconstruction.
 
 
-		Kernel: (Only stores dentry/inode "pointers" for CWD, not strings)
-			have data nodes for every process = stores pointers to inodes and dentries, not the full path
-			each process keeps tracks of cwd a "dentry"(directory entry object)
-	'''
+        Kernel: (Only stores dentry/inode "pointers" for CWD, not strings)
+            have data nodes for every process = stores pointers to inodes and dentries, not the full path
+            each process keeps tracks of cwd a "dentry"(directory entry object)
+    '''
 
-	def __init__(self):
-		pass
+    def __init__(self):
+        pass
 
-	def cmd_name(self):
-		return "pwd"
+    def cmd_name(self):
+        return "pwd"
 
-	def execute(self, args):
-		print(os.getcwd())
+    def execute(self, args, stdout_file=None):
+        self.handle_output(os.getcwd(), stdout_file)
 
 
 class ChangeDirectory(BuiltIn):
 
-	def __init__(self):
-		pass
+    def __init__(self):
+        pass
 
-	def cmd_name(self):
-		return "cd"
+    def cmd_name(self):
+        return "cd"
 
-	def execute(self, args):
-		if not args:
-			# do nothing
-			return
+    def execute(self, args, stdout_file=None):
+        if not args:
+            # do nothing
+            return
 
-		if len(args) > 1:
-			print("cd: too many arguments")
-			# raise Exception("A positional parameter cannot be found that accepts argument ", args[1:])
-			return
+        if len(args) > 1:
+            MyShellException("cd: too many arguments")
+            # raise Exception("A positional parameter cannot be found that accepts argument ", args[1:])
+            return
 
-		path = args[0]
+        path = args[0]
 
-		if path[0] in ('"', "'") and path[-1] in ('"', "'"):
-			# print("quoted string")
-			path = path[1:-1]
+        if path[0] in ('"', "'") and path[-1] in ('"', "'"):
+            # print("quoted string")
+            path = path[1:-1]
 
-		if not path or path == "~":
-			path = Path.home()
-		else:
-			path = Path(path)
+        if not path or path == "~":
+            path = Path.home()
+        else:
+            path = Path(path)
 
-		# handle directories with spaces in their name,
-		# 	1.	pass them with quotes
-		# 	2.	remoce quotes from both ends of string / find some other better way to pass spaced dirs
+        # handle directories with spaces in their name,
+        #   1.  pass them with quotes
+        #   2.  remoce quotes from both ends of string / find some other better way to pass spaced dirs
 
-		# pathlib is much better and modern library for path handling cross-platform
-		# such as /C:/User is should not be abs path in windows, but os.path.isabs() -> True, contrary pathlibs is_absolute() -> False
+        # pathlib is much better and modern library for path handling cross-platform
+        # such as /C:/User is should not be abs path in windows, but os.path.isabs() -> True, contrary pathlibs is_absolute() -> False
 
-		# print("new path : ", path)
+        # print("new path : ", path)
 
-		if not os.path.exists(path):
-			print(f"cd: {path}: No such file or directory")
-			return
+        if not os.path.exists(path):
+            raise MyShellException(f"cd: {path}: No such file or directory")
 
-		try:
-			os.chdir(path)		# normalizes path itself '/' -> '\'
-		except PermissionError:
-			print("You do not have permission to access this directory")
+        try:
+            os.chdir(path)      # normalizes path itself '/' -> '\'
+        except PermissionError:
+            MyShellException("You do not have permission to access this directory")
+            raise

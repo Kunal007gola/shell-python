@@ -35,16 +35,25 @@ class REPLShell:
                 command = command.strip()
 
                 self.parser.stream = command
-                parsed_input = self.parser.parse_user_input()
+                tokens = self.parser.tokenize_user_input()
 
-                if not parsed_input:
+                if not tokens:
                     continue
 
-                sys_cmd, args = parsed_input
+                # print(tokens)
+                # parse commands
+                sys_cmd, args = tokens
+
+                # parse redirections
+                stdout_file = stderr_file = None
+                if args:
+                    stdout_file, stderr_file = self.parser.parse_std_redirection(args)
 
                 sys_cmd = sys_cmd.lower()
 
-                self.cmd_excutor.execute_commands(sys_cmd, args)
+                # print("sliced : ", args)
+
+                self.cmd_excutor.execute_commands(sys_cmd, args, stdout_file=stdout_file, stderr_file=stderr_file)
         except (KeyboardInterrupt, EOFError):
             # "Capturing KeyboardInterrupt/EOFError : should clear any memory here if have to"
             # print(e)
