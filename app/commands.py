@@ -75,6 +75,7 @@ class BuiltIn:
             print(output)
             # print("output : ", output)
         else:
+            output += "\n"
             stdout_file.write(output)
 
 
