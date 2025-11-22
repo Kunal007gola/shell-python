@@ -19,7 +19,7 @@ def execute_subprocess(args, stdout_file=None, stderr_file=None):
             if stdout_file:             # cat command (cat file_exist file_not_exist > file.txt) can give output and error both
                 stdout_file.write(e.stdout)
             else:
-                sys.stdout.write(output)
+                sys.stdout.write(e.stdout)
                 if not output.endswith("\n"):
                     print()
 
