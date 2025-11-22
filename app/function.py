@@ -15,6 +15,14 @@ def execute_subprocess(args, stdout_file=None, stderr_file=None):
             return
     except subprocess.CalledProcessError as e:
         output = e.stderr
+        if e.stdout:
+            if stdout_file:             # cat command (cat file_exist file_not_exist > file.txt) can give output and error both
+                stdout_file.write(e.stdout)
+            else:
+                sys.stdout.write(output)
+                if not output.endswith("\n"):
+                    print()
+
         if stderr_file:
             stdout_file.write(e.stderr)
             return
