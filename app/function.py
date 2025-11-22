@@ -19,7 +19,8 @@ def execute_subprocess(args, stdout_file=None, stderr_file=None):
             stdout_file.write(e.stderr)
             return
 
-    sys.stdout.write(output)
+    # sys.stdout.write(output)
+    print(output)
 
 
 def search_for_excutable_PATH(cmd):
