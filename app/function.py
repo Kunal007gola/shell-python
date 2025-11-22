@@ -24,7 +24,7 @@ def execute_subprocess(args, stdout_file=None, stderr_file=None):
                     print()
 
         if stderr_file:
-            stdout_file.write(e.stderr)
+            stderr_file.write(e.stderr)
             return
 
     sys.stdout.write(output)
