@@ -19,8 +19,9 @@ def execute_subprocess(args, stdout_file=None, stderr_file=None):
             stdout_file.write(e.stderr)
             return
 
-    # sys.stdout.write(output)
-    print(output)
+    sys.stdout.write(output)
+    if not output.endswith("\n"):
+        print()         # to add newline for next prompt
 
 
 def search_for_excutable_PATH(cmd):
