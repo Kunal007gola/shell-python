@@ -3,17 +3,18 @@ import sys
 
 from pathlib import Path
 
-from app.function import search_for_excutable_PATH, execute_subprocess
+from app.function import search_for_excutable_PATH, execute_subprocess, get_os_executable_paths
 
 from app.exceptions import MyShellException
 
-BUILTIN_COMMANDS = ["exit", "echo", "type"]
+BUILTIN_COMMANDS = ["exit", "echo", "type", "pwd", "cd"]
 
 
 class SystemCommands:
 
     def __init__(self):
-        self._cmd_list = {}
+        self.cmd_list = {}
+        self.external_cmds = []
         self._register_cmds()
 
     def _register_cmds(self):
@@ -25,14 +26,17 @@ class SystemCommands:
         self._register(PWD())
         self._register(ChangeDirectory())
 
+        # get os_env_PATH commands
+        self.external_cmds = get_os_executable_paths(drill_down_to_all=False, check_win_32=False)
+
     def _register(self, cmd_class_obj):
-        self._cmd_list[cmd_class_obj.cmd_name()] = cmd_class_obj
+        self.cmd_list[cmd_class_obj.cmd_name()] = cmd_class_obj
 
     def execute_commands(self, cmd, args, stdout_file=None, stderr_file=None):
 
         try:
 
-            if cmd not in self._cmd_list:
+            if cmd not in self.cmd_list:
                 # try running external command
                 exec_path = search_for_excutable_PATH(cmd)
                 if not exec_path:
@@ -42,7 +46,7 @@ class SystemCommands:
                     args.insert(0, cmd)
                     execute_subprocess(args, stdout_file=stdout_file, stderr_file=stderr_file)
             else:
-                cmd_obj = self._cmd_list[cmd]
+                cmd_obj = self.cmd_list[cmd]
                 cmd_obj.execute(args, stdout_file=stdout_file)
 
         except MyShellException as e:       # to handle builtin command errors
@@ -129,7 +133,7 @@ class Type(BuiltIn):
         check_value = " ".join(args)
 
         output = ""
-        if check_value in self.system_cmds._cmd_list:
+        if check_value in self.system_cmds.cmd_list:
             output = f"{check_value} is a shell builtin"
 
         else:

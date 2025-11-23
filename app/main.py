@@ -1,7 +1,10 @@
-import sys
+# import sys
+
+import readline
 
 from app.commands import SystemCommands
 from app.parser import UserInput
+from app.mycompleter import MyShellCompleter
 
 
 class REPLShell:
@@ -21,14 +24,27 @@ class REPLShell:
         self.parser = UserInput()
         self.cmd_excutor = SystemCommands()
 
+        self.input_completer = MyShellCompleter(self.cmd_excutor.cmd_list.keys(), self.cmd_excutor.external_cmds)
+
+        readline.set_completer(self.input_completer.auto_completer)
+
+        # 1) Enable bash-style completion
+        readline.parse_and_bind("tab: complete")
+
+        # 2) Ring bell on ambiguous completion attempt
+        readline.parse_and_bind("set bell-style audible")
+
+        # 3) Enable showing matches when TAB is pressed twice
+        readline.parse_and_bind("set show-all-if-ambiguous on")
+
     def run(self):
 
         try:
-
+            PROMPT = "$ "
             while True:
-                sys.stdout.write("$ ")
+                # sys.stdout.write("$ ")
 
-                command = input()
+                command = input(PROMPT)
 
                 # command.split(" ", 1)     # will atleast yield [''] empty string list of len=1
 
