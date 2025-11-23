@@ -27,7 +27,7 @@ class SystemCommands:
         self._register(ChangeDirectory())
 
         # get os_env_PATH commands
-        self.external_cmds = get_os_executable_paths(drill_down_to_all=False, check_win_32=False)
+        self.external_cmds = get_os_executable_paths(drill_down_to_all=True, check_win_32=False)
 
     def _register(self, cmd_class_obj):
         self.cmd_list[cmd_class_obj.cmd_name()] = cmd_class_obj
