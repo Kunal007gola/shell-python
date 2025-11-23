@@ -31,11 +31,11 @@ class REPLShell:
         # 1) Enable bash-style completion
         readline.parse_and_bind("tab: complete")
 
-        # 2) Ring bell on ambiguous completion attempt
-        readline.parse_and_bind("set bell-style audible")
+        # # 2) Ring bell on ambiguous completion attempt
+        # readline.parse_and_bind("set bell-style audible")
 
-        # 3) Enable showing matches when TAB is pressed twice
-        readline.parse_and_bind("set show-all-if-ambiguous on")
+        # # 3) Enable showing matches when TAB is pressed twice
+        # readline.parse_and_bind("set show-all-if-ambiguous on")
 
     def run(self):
 
