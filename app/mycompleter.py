@@ -26,17 +26,23 @@ class MyShellCompleter:
             return None
 
         if state == 0:
-            all_cmds = self._external_cmds + list(self.builtin_cmds)
+            all_cmds = sorted(set(self._external_cmds + list(self.builtin_cmds)))
             self.possible_matches = [cmd for cmd in all_cmds if cmd.startswith(text)]
 
         try:
+            print()
+            print("text : ", text)
+            print("state : ", state)
+            print("length of options : ", len(self.possible_matches))
+            print("options : ", self.possible_matches)
+
             if not self.possible_matches:
                 print("\x07")           # sys.stdout.write() does not work as intended here
                 return None
 
-            if len(self.possible_matches) == 1:
-                return self.possible_matches[state] + " "
+            # if len(self.possible_matches) == 1:
+            #     return self.possible_matches[state] + " "
 
-            return self.possible_matches[state]
+            return self.possible_matches[state] + " "
         except IndexError:
             return None

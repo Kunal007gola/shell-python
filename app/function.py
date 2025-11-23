@@ -121,14 +121,14 @@ def get_os_executable_paths(drill_down_to_all=False, check_win_32=False):
     external_paths = []
 
     for directory in path_dir:
-        norm_dir = os.path.normcase(directory)
+        # norm_dir = os.path.normcase(directory)
 
-        if not os.path.isdir(norm_dir):
+        if not os.path.isdir(directory):
             continue
 
         if drill_down_to_all:
-            for name in os.listdir(norm_dir):
-                file_path = os.path.join(norm_dir, name)
+            for name in os.listdir(directory):
+                file_path = os.path.join(directory, name)
 
                 if os.path.isfile(file_path) and _access_check(file_path):
                     external_paths.append(name)
