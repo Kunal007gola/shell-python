@@ -42,9 +42,9 @@ class MyShellCompleter:
                 print("\x07")           # sys.stdout.write() does not work as intended here
                 return None
 
-            # if len(self.possible_matches) == 1:
-            #     return self.possible_matches[state] + " "
+            if len(self.possible_matches) == 1:
+                return self.possible_matches[state] + " "
 
-            return self.possible_matches[state] + " "
+            return self.possible_matches[state]
         except IndexError:
             return None
