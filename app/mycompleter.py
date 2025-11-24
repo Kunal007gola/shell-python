@@ -30,11 +30,13 @@ class MyShellCompleter:
             self.possible_matches = [cmd for cmd in all_cmds if cmd.startswith(text)]
 
         try:
-            print()
-            print("text : ", text)
-            print("state : ", state)
-            print("length of options : ", len(self.possible_matches))
-            print("options : ", self.possible_matches)
+            if (text == "ech"):
+                print(" text : ", text, " state : ", state, " len : ", len(self.possible_matches) , " options : ", self.possible_matches)
+                # print()
+                # print("text : ", text)
+                # print("state : ", state)
+                # print("length of options : ", len(self.possible_matches))
+                # print("options : ", self.possible_matches)
 
             if not self.possible_matches:
                 print("\x07")           # sys.stdout.write() does not work as intended here

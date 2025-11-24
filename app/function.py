@@ -32,6 +32,17 @@ def execute_subprocess(args, stdout_file=None, stderr_file=None):
         print()         # to add newline for next prompt
 
 
+def access_check(cmd, mode=os.F_OK | os.X_OK):
+    '''
+        os.F_OK: Checks if the path exists. (Equivalent to os.path.exists())
+        os.R_OK: Checks if the path is readable.
+        os.W_OK: Checks if the path is writable.
+        os.X_OK: Checks if the path is executable
+    '''
+
+    return (os.path.exists(cmd) and os.access(cmd, mode) and (not os.path.isdir(cmd)))
+
+
 def search_for_excutable_PATH(cmd):
 
     # should i check if the cmd passed is absolute path to a executable file like(C:/dir/file.exe)
@@ -48,16 +59,6 @@ def search_for_excutable_PATH(cmd):
             4.2.    cmd - should have executable permissions
             4.3.    cmd - should not be a directory
     '''
-
-    def _access_check(cmd, mode=os.F_OK | os.X_OK):
-        '''
-            os.F_OK: Checks if the path exists. (Equivalent to os.path.exists())
-            os.R_OK: Checks if the path is readable.
-            os.W_OK: Checks if the path is writable.
-            os.X_OK: Checks if the path is executable
-        '''
-
-        return (os.path.exists(cmd) and os.access(cmd, mode) and (not os.path.isdir(cmd)))
 
     path = os.environ.get("PATH")
 
@@ -88,23 +89,13 @@ def search_for_excutable_PATH(cmd):
 
             for file in files:
                 name = os.path.join(dirs, file)
-                if _access_check(name):
+                if access_check(name):
                     return name
 
     return None
 
 
 def get_os_executable_paths(drill_down_to_all=False, check_win_32=False):
-
-    def _access_check(cmd, mode=os.F_OK | os.X_OK):
-        '''
-            os.F_OK: Checks if the path exists. (Equivalent to os.path.exists())
-            os.R_OK: Checks if the path is readable.
-            os.W_OK: Checks if the path is writable.
-            os.X_OK: Checks if the path is executable
-        '''
-
-        return (os.path.exists(cmd) and os.access(cmd, mode) and (not os.path.isdir(cmd)))
 
     path = os.environ.get("PATH")
 
@@ -118,7 +109,7 @@ def get_os_executable_paths(drill_down_to_all=False, check_win_32=False):
     if check_win_32 and sys.platform == "win32":
         path_extns = os.environ.get("PATHEXT").split(os.pathsep)
 
-    external_paths = []
+    external_paths = set()
 
     for directory in path_dir:
         # norm_dir = os.path.normcase(directory)
@@ -126,13 +117,16 @@ def get_os_executable_paths(drill_down_to_all=False, check_win_32=False):
         if not os.path.isdir(directory):
             continue
 
+        # if "system32" in directory.lower():
+        #     continue
+
         if drill_down_to_all:
             for name in os.listdir(directory):
                 file_path = os.path.join(directory, name)
 
-                if os.path.isfile(file_path) and _access_check(file_path):
-                    external_paths.append(name)
+                if os.path.isfile(file_path) and access_check(file_path):
+                    external_paths.add(name)
 
 
     # print("external_paths : ", len(external_paths))
-    return external_paths
+    return list(external_paths)
