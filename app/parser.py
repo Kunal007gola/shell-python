@@ -27,6 +27,8 @@ class UserInput:
     def __init__(self, stream=""):
         self.stream = stream
 
+        self.pipe_tokens = []
+
         self.output_redirectors = (">", "1>", ">>", "1>>", "2>", "2>>")
         self.stdout_redirectors_mode = {
             ">": "w",
@@ -97,7 +99,7 @@ class UserInput:
 
         # print(tokens)
 
-        return tokens[0], tokens[1:]        # system cmd, args
+        return tokens        # system cmd, args
 
     def parse_std_redirection(self, args):
         if not any([True if char in self.output_redirectors else False for char in args]):
@@ -130,3 +132,26 @@ class UserInput:
         except IndexError:
             print("Syntax error")
             raise
+
+    def parse_pipe(self):
+        # if not self.pipe_tokens:
+        #     return []
+
+        prev = []
+        final_cmds = []
+        for token in self.pipe_tokens:
+            if '|' == token:
+
+                if prev:
+                    final_cmds.append(prev)
+                    prev = []
+                else:
+                    # wrong syntax (pipe cant be in begining)
+                    pass
+            else:
+                prev.append(token)
+
+        if prev:
+            final_cmds.append(prev)
+
+        return final_cmds

@@ -1,4 +1,4 @@
-# import sys
+import sys
 
 import readline
 
@@ -57,19 +57,35 @@ class REPLShell:
                     continue
 
                 # print(tokens)
-                # parse commands
-                sys_cmd, args = tokens
+                all_commands = []
+
+                if "|" in command:
+                    # create multiple streams of cmds
+                    self.parser.pipe_tokens = tokens
+                    all_commands = self.parser.parse_pipe()
+
+                    if sys.platform == "win32":
+                        print("pipe/fork operations not fully supported on Windows.")
+                        continue
+
+                # print(all_commands)
+
+                if len(all_commands) != 1:
+                    self.cmd_excutor.execute_pipe_commnds(all_commands, self.parser)
+                    continue
+
+                cmd, args = tokens[0], tokens[1:]
 
                 # parse redirections
                 stdout_file = stderr_file = None
                 if args:
                     stdout_file, stderr_file = self.parser.parse_std_redirection(args)
 
-                sys_cmd = sys_cmd.lower()
+                cmd = cmd.lower()
 
-                # print("sliced : ", args)
+                # print("cmd : ", cmd, ", sliced : ", args, ", stdout : ", bool(stdout_file), ", stderr : ", bool(stderr_file))
 
-                self.cmd_excutor.execute_commands(sys_cmd, args, stdout_file=stdout_file, stderr_file=stderr_file)
+                self.cmd_excutor.execute_commands(cmd, args, stdout_file=stdout_file, stderr_file=stderr_file)
         except (KeyboardInterrupt, EOFError):
             # "Capturing KeyboardInterrupt/EOFError : should clear any memory here if have to"
             # print(e)

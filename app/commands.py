@@ -64,6 +64,41 @@ class SystemCommands:
             if stderr_file:
                 stderr_file.close()
 
+    def execute_pipe_commnds(self, commands, parser):
+
+        rfd, wfd, prev_rfd = -1, -1, -1
+        for i, command in enumerate(commands):
+            if i < len(commands) - 1:
+                rfd, wfd = os.pipe()
+
+            if os.fork() == 0:
+                if i > 0:
+                    os.dup2(prev_rfd, 0)
+                    os.close(prev_rfd)
+
+                if i < len(commands) - 1:
+                    os.dup2(wfd, 1)
+                    os.close(wfd)
+
+                cmd_name, args = command[0], command[1:]
+                stdout_file = stderr_file = None
+                if args:
+                    stdout_file, stderr_file = parser.parse_std_redirection(args)
+
+                cmd_name = cmd_name.lower()
+                self.execute_commands(cmd_name, args, stdout_file=stdout_file, stderr_file=stderr_file)
+
+            if i > 0:
+                os.close(prev_rfd)
+
+            if i < len(commands) - 1:
+                os.close(wfd)
+
+            prev_rfd = rfd
+
+        for i in range(len(commands)):
+            os.wait()
+
 
 class BuiltIn:
 
