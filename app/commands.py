@@ -68,6 +68,13 @@ class SystemCommands:
 
         rfd, wfd, prev_rfd = -1, -1, -1
         for i, command in enumerate(commands):
+
+            # parse redirections
+            cmd_name, args = command[0], command[1:]
+            stdout_file = stderr_file = None
+            if args:
+                stdout_file, stderr_file = parser.parse_std_redirection(args)
+
             if i < len(commands) - 1:
                 rfd, wfd = os.pipe()
 
@@ -80,13 +87,13 @@ class SystemCommands:
                     os.dup2(wfd, 1)
                     os.close(wfd)
 
-                cmd_name, args = command[0], command[1:]
-                stdout_file = stderr_file = None
-                if args:
-                    stdout_file, stderr_file = parser.parse_std_redirection(args)
-
                 cmd_name = cmd_name.lower()
-                self.execute_commands(cmd_name, args, stdout_file=stdout_file, stderr_file=stderr_file)
+                try:
+                    self.execute_commands(cmd_name, args, stdout_file=stdout_file, stderr_file=stderr_file)
+                    sys.exit(0)
+                except Exception as e:
+                    print(e)
+                    sys.exit(1)
 
             if i > 0:
                 os.close(prev_rfd)
@@ -96,7 +103,7 @@ class SystemCommands:
 
             prev_rfd = rfd
 
-        for i in range(len(commands)):
+        for _ in range(len(commands)):
             os.wait()
 
 

@@ -70,7 +70,7 @@ class REPLShell:
 
                 # print(all_commands)
 
-                if len(all_commands) != 1:
+                if all_commands:
                     self.cmd_excutor.execute_pipe_commnds(all_commands, self.parser)
                     continue
 
