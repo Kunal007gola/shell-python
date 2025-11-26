@@ -94,7 +94,7 @@ class SystemCommands:
                         cmd_obj = self.cmd_list[cmd_name]
                         cmd_obj.execute(args)
                     else:
-                        os.execvp([cmd_name], [cmd_name] + args)
+                        os.execvp(cmd_name, [cmd_name] + args)
 
                     sys.exit(0)
                 except Exception as e:
