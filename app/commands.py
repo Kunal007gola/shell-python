@@ -89,7 +89,13 @@ class SystemCommands:
 
                 cmd_name = cmd_name.lower()
                 try:
-                    self.execute_commands(cmd_name, args, stdout_file=stdout_file, stderr_file=stderr_file)
+                    # self.execute_commands(cmd_name, args, stdout_file=stdout_file, stderr_file=stderr_file)
+                    if cmd_name in self.cmd_list:
+                        cmd_obj = self.cmd_list[cmd_name]
+                        cmd_obj.execute(args)
+                    else:
+                        os.execvp([cmd_name], [cmd_name] + args)
+
                     sys.exit(0)
                 except Exception as e:
                     print(e)
