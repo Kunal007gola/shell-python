@@ -44,9 +44,9 @@ class REPLShell:
         readline.parse_and_bind("\"\\C-p\": previous-history")
         readline.parse_and_bind("\"\\C-n\": next-history")
 
-        if self.history_file_path:
-            # print("found history file : ", self.history_file_path)
-            readline.read_history_file(self.history_file_path)
+        # if self.history_file_path:
+        #     # print("found history file : ", self.history_file_path)
+        #     readline.read_history_file(self.history_file_path)
 
         # print("readline.get_history_length() : ", readline.get_history_length())
 
@@ -104,9 +104,9 @@ class REPLShell:
             # print(e)
             pass
         finally:
-            if self.history_file_path:
-                # print("writing to history file")
-                readline.write_history_file(self.history_file_path)
+            # if self.history_file_path:
+            #     # print("writing to history file")
+            #     readline.write_history_file(self.history_file_path)
 
 
 if __name__ == "__main__":
