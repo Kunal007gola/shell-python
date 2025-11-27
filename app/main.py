@@ -27,7 +27,7 @@ class REPLShell:
         self.cmd_excutor = SystemCommands()
 
         self.input_completer = MyShellCompleter(self.cmd_excutor.cmd_list.keys(), self.cmd_excutor.external_cmds)
-        self.history_file_path = os.environ.get("HISTFILE", None)
+        self.history_file_path = os.environ.get("HISTFILE")
         # self.history = CommandsHistory()
 
         readline.set_completer(self.input_completer.auto_completer)
