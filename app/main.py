@@ -107,6 +107,7 @@ class REPLShell:
             # if self.history_file_path:
             #     # print("writing to history file")
             #     readline.write_history_file(self.history_file_path)
+            pass
 
 
 if __name__ == "__main__":
