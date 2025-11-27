@@ -1,6 +1,8 @@
 import os
 import sys
 
+import readline
+
 from pathlib import Path
 
 from app.function import search_for_excutable_PATH, execute_subprocess, get_os_executable_paths
@@ -25,6 +27,7 @@ class SystemCommands:
         self._register(Type(self))
         self._register(PWD())
         self._register(ChangeDirectory())
+        self._register(History())
 
         # get os_env_PATH commands
         self.external_cmds = get_os_executable_paths(drill_down_to_all=True, check_win_32=False)
@@ -90,6 +93,8 @@ class SystemCommands:
                 cmd_name = cmd_name.lower()
                 try:
                     # self.execute_commands(cmd_name, args, stdout_file=stdout_file, stderr_file=stderr_file)
+                    # some file descriptors are being closed by child process when using self.execute_commands()
+                    # for some reason, i think it is bcoz of python's print() behaviour
                     if cmd_name in self.cmd_list:
                         cmd_obj = self.cmd_list[cmd_name]
                         cmd_obj.execute(args)
@@ -282,3 +287,58 @@ class ChangeDirectory(BuiltIn):
         except PermissionError:
             MyShellException("You do not have permission to access this directory")
             raise
+
+
+class History(BuiltIn):
+
+    def __init__(self):
+        self.last_n_appended_items = 0
+
+    def cmd_name(self):
+        return "history"
+
+    def execute(self, args, stdout_file=None):
+
+        # print("readline.get_current_history_length() : ", readline.get_current_history_length())
+
+        max_history_count = readline.get_current_history_length()
+        start_idx = 0
+
+        if len(args) == 2:
+            history_file_path = args[-1]
+            mode = args[0]
+            if not isinstance(mode, str):
+                # do proper handling
+                pass
+
+            if not os.path.exists(history_file_path) or not os.path.isfile(history_file_path):
+                # handle if history file not exist
+                pass
+
+            if mode == '-r':
+                readline.read_history_file(history_file_path)
+
+            elif mode == '-w':
+                readline.write_history_file(history_file_path)
+
+            elif mode == '-a':
+                now = max_history_count - self.last_n_appended_items
+                readline.append_history_file(now, history_file_path)
+                self.last_n_appended_items = now
+
+            return
+
+        elif args:
+            n_commands_count = int(args[0])
+
+            if n_commands_count < 0:
+                self.handle_output("cannot print negative history", stdout_file)
+                return None
+
+            if max_history_count > n_commands_count:
+                start_idx = max_history_count - n_commands_count
+
+        for index in range(start_idx, max_history_count):
+            cmd_history = readline.get_history_item(index + 1)
+
+            self.handle_output(f"{index + 1:5d}  {cmd_history}", stdout_file)

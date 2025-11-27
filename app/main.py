@@ -1,10 +1,12 @@
 import sys
+import os
 
 import readline
 
 from app.commands import SystemCommands
 from app.parser import UserInput
 from app.mycompleter import MyShellCompleter
+# from app.history import CommandsHistory
 
 
 class REPLShell:
@@ -25,6 +27,8 @@ class REPLShell:
         self.cmd_excutor = SystemCommands()
 
         self.input_completer = MyShellCompleter(self.cmd_excutor.cmd_list.keys(), self.cmd_excutor.external_cmds)
+        self.history_file_path = os.environ.get("HISTFILE", None)
+        # self.history = CommandsHistory()
 
         readline.set_completer(self.input_completer.auto_completer)
 
@@ -36,6 +40,15 @@ class REPLShell:
 
         # # 3) Enable showing matches when TAB is pressed twice
         # readline.parse_and_bind("set show-all-if-ambiguous on")
+
+        readline.parse_and_bind("\"\\C-p\": previous-history")
+        readline.parse_and_bind("\"\\C-n\": next-history")
+
+        if self.history_file_path:
+            # print("found history file : ", self.history_file_path)
+            readline.read_history_file(self.history_file_path)
+
+        # print("readline.get_history_length() : ", readline.get_history_length())
 
     def run(self):
 
@@ -90,6 +103,10 @@ class REPLShell:
             # "Capturing KeyboardInterrupt/EOFError : should clear any memory here if have to"
             # print(e)
             pass
+        finally:
+            if self.history_file_path:
+                # print("writing to history file")
+                readline.write_history_file(self.history_file_path)
 
 
 if __name__ == "__main__":
