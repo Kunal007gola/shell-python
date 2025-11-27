@@ -46,7 +46,10 @@ class REPLShell:
 
         if self.history_file_path:
             # print("found history file : ", self.history_file_path)
-            readline.read_history_file(self.history_file_path)
+            try:
+                readline.read_history_file(self.history_file_path)
+            except OSError:
+                pass
 
         # print("readline.get_history_length() : ", readline.get_history_length())
 
